@@ -3438,6 +3438,22 @@ td:last-child {
  * responsive:
  * intro
  * ------------------------------------------------------------------- */
+@media screen and (min-width: 1081px) and (max-height: 864px) {
+    .s-intro {
+        --content-min-height: 680px;
+        --content-padding-top: 12rem;
+        --content-padding-bottom: 5rem;
+    }
+
+    .s-intro__content-title {
+        font-size: min(4.8vw, 8vh);
+    }
+
+    .s-intro__content-btns {
+        margin-top: var(--vspace-1);
+    }
+}
+
 @media screen and (max-width: 1400px) {
     .s-intro__content-pretitle {
         font-size  : var(--text-sm);
@@ -3994,7 +4010,7 @@ td:last-child {
 
 .s-footer__bottom {
     font-size  : calc(var(--text-size) * 0.8);
-    color      : rgba(255, 255, 255, 0.2);
+    color      : var(--color-gray-12);
     padding-top: var(--vspace-1_25);
     margin-top : var(--vspace-0_75);
     position   : relative;
