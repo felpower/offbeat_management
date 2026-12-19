@@ -1,0 +1,153 @@
+/* Shared by Impressum and Datenschutz. Both pages work without JavaScript. */
+body {
+    background: var(--color-gray-9);
+    color: #292b29;
+    font-size: clamp(17px, 1.15vw, 19px);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+header, footer {
+    background: var(--color-3);
+    color: white;
+}
+
+nav, main, .legal-footer {
+    width: min(1120px, 90%);
+    margin-inline: auto;
+}
+
+nav, .legal-footer, .legal-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5em;
+    font-size: 15px;
+}
+
+nav img {
+    display: block;
+    margin: 0;
+    height: 58px;
+    width: auto;
+}
+
+nav a, footer a {
+    color: white;
+    padding-block: .65em;
+}
+
+nav a:hover, footer a:hover, nav a:focus, footer a:focus {
+    color: var(--color-1-lightest);
+}
+
+nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--color-1-lighter);
+    text-underline-offset: .5em;
+}
+
+main {
+    padding-block: clamp(40px, 6vw, 90px);
+}
+
+h1 {
+    font-size: clamp(25px, 8.15vw, 84px);
+    letter-spacing: -.035em;
+    line-height: 1.1;
+    margin: 0 0 .45em;
+}
+
+h2 {
+    margin: 0;
+    font-size: clamp(25px, 2.45vw, 32px);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+}
+
+p, address, dl, dd {
+    font: inherit;
+    margin: 0;
+}
+
+p + p, address + p {
+    margin-top: 1em;
+}
+
+main a {
+    color: var(--color-1-dark);
+    text-decoration: underline;
+    text-underline-offset: .16em;
+}
+
+main a:hover, main a:focus {
+    color: var(--color-text-dark);
+}
+
+.byline {
+    color: #565856;
+    font-size: .9em;
+    margin-bottom: 2.5em;
+    text-wrap: balance;
+}
+
+section {
+    display: grid;
+    grid-template-columns: 29% 1fr;
+    column-gap: 6%;
+    row-gap: 1em;
+    padding-block: clamp(25px, 4vw, 46px);
+    border-top: 1px solid #c8cbc6;
+    scroll-margin-top: 1em;
+}
+
+section > div {
+    max-width: 67ch;
+}
+
+dt, strong {
+    color: var(--color-text-dark);
+    font-weight: 600;
+}
+
+dd + dt {
+    margin-top: .9em;
+}
+
+#widerspruch {
+    border-top: 2px solid var(--color-1);
+}
+
+.legal-footer {
+    flex-wrap: wrap;
+    padding-block: 1.6em;
+}
+
+@media (max-width: 780px) {
+    section {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .byline {
+        font-size: 14px;
+    }
+
+    .legal-links {
+        gap: 1em;
+        font-size: 14px;
+    }
+
+    nav img {
+        height: 50px;
+    }
+}
+
+@media (max-width: 365px) {
+    nav, .legal-links {
+        gap: .6em;
+    }
+
+    nav img {
+        height: 44px;
+    }
+}

@@ -3,36 +3,9 @@
  *
  * ------------------------------------------------------------------- */
 
-(function(html) {
+(function() {
 
     'use strict';
-
-
-   /* preloader
-    * -------------------------------------------------- */
-    const ssPreloader = function() {
-
-        const siteBody = document.querySelector('body');
-        const preloader = document.querySelector('#preloader');
-        if (!preloader) return;
-
-        html.classList.add('ss-preload');
-        
-        window.addEventListener('load', function() {
-            html.classList.remove('ss-preload');
-            html.classList.add('ss-loaded');
-            
-            preloader.addEventListener('transitionend', function afterTransition(e) {
-                if (e.target.matches('#preloader'))  {
-                    siteBody.classList.add('ss-show');
-                    e.target.style.display = 'none';
-                    preloader.removeEventListener(e.type, afterTransition);
-                }
-            });
-        });
-
-    }; // end ssPreloader
-
 
    /* move header
     * -------------------------------------------------- */
@@ -40,37 +13,19 @@
 
         const hdr = document.querySelector('.s-header');
         const hero = document.querySelector('#intro');
-        let triggerHeight;
-
         if (!(hdr && hero)) return;
 
-        setTimeout(function() {
-            triggerHeight = hero.offsetHeight - 170;
-        }, 300);
+        function updatePosition() {
+            const triggerHeight = hero.offsetHeight - 170;
+            const y = window.scrollY;
+            hdr.classList.toggle('sticky', y > triggerHeight);
+            hdr.classList.toggle('offset', y > triggerHeight + 20);
+            hdr.classList.toggle('scrolling', y > triggerHeight + 150);
+        }
 
-        window.addEventListener('scroll', function () {
-
-            let loc = window.scrollY;
-
-            if (loc > triggerHeight) {
-                hdr.classList.add('sticky');
-            } else {
-                hdr.classList.remove('sticky');
-            }
-
-            if (loc > triggerHeight + 20) {
-                hdr.classList.add('offset');
-            } else {
-                hdr.classList.remove('offset');
-            }
-
-            if (loc > triggerHeight + 150) {
-                hdr.classList.add('scrolling');
-            } else {
-                hdr.classList.remove('scrolling');
-            }
-
-        });
+        window.addEventListener('scroll', updatePosition, { passive: true });
+        window.addEventListener('resize', updatePosition);
+        updatePosition();
 
     }; // end ssMoveHeader
 
@@ -85,32 +40,26 @@
 
         if (!(toggleButton && mainNavWrap)) return;
 
-        toggleButton.addEventListener('click', function(e) {
-            e.preventDefault();
-            toggleButton.classList.toggle('is-clicked');
-            siteBody.classList.toggle('menu-is-open');
+        function setOpen(open) {
+            toggleButton.setAttribute('aria-expanded', String(open));
+            toggleButton.classList.toggle('is-clicked', open);
+            siteBody.classList.toggle('menu-is-open', open);
+        }
+
+        toggleButton.addEventListener('click', event => {
+            event.preventDefault();
+            setOpen(!siteBody.classList.contains('menu-is-open'));
         });
-
-        mainNavWrap.querySelectorAll('.s-header__nav a').forEach(function(link) {
-
-            link.addEventListener("click", function(event) {
-
-                // at 900px and below
-                if (window.matchMedia('(max-width: 900px)').matches) {
-                    toggleButton.classList.toggle('is-clicked');
-                    siteBody.classList.toggle('menu-is-open');
-                }
-            });
+        mainNavWrap.addEventListener('click', event => {
+            if (event.target.closest('a')) setOpen(false);
         });
-
-        window.addEventListener('resize', function() {
-
-            // above 900px
-            if (window.matchMedia('(min-width: 901px)').matches) {
-                if (siteBody.classList.contains('menu-is-open')) siteBody.classList.remove('menu-is-open');
-                if (toggleButton.classList.contains('is-clicked')) toggleButton.classList.remove('is-clicked');
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && siteBody.classList.contains('menu-is-open')) {
+                setOpen(false);
+                toggleButton.focus();
             }
         });
+        window.matchMedia('(min-width: 901px)').addEventListener('change', () => setOpen(false));
 
     }; // end ssMobileMenu
 
@@ -119,37 +68,20 @@
     * ------------------------------------------------------ */
     const ssScrollSpy = function() {
 
-        const sections = document.querySelectorAll('.target-section');
-        if (!sections) return;
-
-        // Add an event listener listening for scroll
-        window.addEventListener('scroll', navHighlight);
+        const sections = Array.from(document.querySelectorAll('.target-section'), section => ({
+            section,
+            item: document.querySelector('.s-header__nav a[href="#' + section.id + '"]')?.parentElement
+        }));
 
         function navHighlight() {
-        
-            // Get current scroll position
-            let scrollY = window.pageYOffset;
-        
-            // Loop through sections to get height(including padding and border), 
-            // top and ID values for each
-            sections.forEach(function(current) {
-                const sectionHeight = current.offsetHeight;
-                const sectionTop = current.offsetTop - 50;
-                const sectionId = current.getAttribute('id');
-            
-               /* If our current scroll position enters the space where current section 
-                * on screen is, add .current class to parent element(li) of the thecorresponding 
-                * navigation link, else remove it. To know which link is active, we use 
-                * sectionId variable we are getting while looping through sections as 
-                * an selector
-                */
-                if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-                    document.querySelector('.s-header__nav a[href*=' + sectionId + ']').parentNode.classList.add('current');
-                } else {
-                    document.querySelector('.s-header__nav a[href*=' + sectionId + ']').parentNode.classList.remove('current');
-                }
+            const scrollY = window.scrollY + 50;
+            sections.forEach(({ section, item }) => {
+                const top = section.offsetTop;
+                item?.classList.toggle('current', scrollY >= top && scrollY < top + section.offsetHeight);
             });
         }
+        window.addEventListener('scroll', navHighlight, { passive: true });
+        navHighlight();
 
     }; // end ssScrollSpy
 
@@ -313,126 +245,81 @@
         if (!carousel) return;
 
         const track = carousel.querySelector('.intro-carousel__track');
-        const slides = carousel.querySelectorAll('.intro-carousel__slide');
-        const dotsContainer = carousel.querySelector('.intro-carousel__dots');
-        if (!track || slides.length === 0 || !dotsContainer) return;
+        const extraSlides = track?.querySelector('template');
+        const dots = carousel.querySelector('.intro-carousel__dots');
+        if (!extraSlides || !dots) return;
 
-        const slideCount = slides.length;
-        let currentIndex = 0;
-        let autoplayTimer = null;
-        let isDragging = false;
-        let startX = 0;
-        let currentTranslate = 0;
-        let prevTranslate = 0;
-        let animationID = null;
+        const count = 1 + extraSlides.content.childElementCount;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let index = 0;
+        let timer;
+        let startX = null;
 
-        // Create dots
-        slides.forEach((_, i) => {
-            const dot = document.createElement('button');
-            dot.className = 'intro-carousel__dot' + (i === 0 ? ' is-active' : '');
-            dot.setAttribute('aria-label', 'Bild ' + (i + 1));
-            dot.addEventListener('click', () => goToSlide(i));
-            dotsContainer.appendChild(dot);
-        });
+        // Only the first portrait is needed until a gesture or the first rotation.
+        function loadPortraits() {
+            if (extraSlides.isConnected) extraSlides.replaceWith(extraSlides.content);
+        }
 
-        const dots = dotsContainer.querySelectorAll('.intro-carousel__dot');
+        function scheduleRotation() {
+            clearTimeout(timer);
+            if (reducedMotion.matches || document.hidden || startX !== null) return;
+            timer = setTimeout(() => {
+                loadPortraits();
+                timer = setTimeout(() => show(index + 1), 3000);
+            }, 17000);
+        }
 
-        function updateDots() {
-            dots.forEach((dot, i) => {
-                dot.classList.toggle('is-active', i === currentIndex);
+        function show(next) {
+            index = (next + count) % count;
+            if (index !== 0) loadPortraits();
+            track.style.transform = 'translateX(' + (-index * 100) + '%)';
+            Array.from(dots.children).forEach((dot, i) => {
+                dot.classList.toggle('is-active', i === index);
+                dot.setAttribute('aria-pressed', String(i === index));
             });
+            scheduleRotation();
         }
 
-        function updateSlidePosition(withTransition = true) {
-            if (withTransition) {
-                track.style.transition = 'transform 600ms cubic-bezier(0.33, 0.66, 0.66, 1)';
-            }
-            track.style.transform = 'translateX(' + (-currentIndex * 100) + '%)';
+        for (let i = 0; i < count; i++) {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'intro-carousel__dot';
+            dot.setAttribute('aria-label', 'Bild ' + (i + 1));
+            dot.addEventListener('click', () => show(i));
+            dots.appendChild(dot);
         }
 
-        function goToSlide(newIndex) {
-            currentIndex = newIndex;
-            updateSlidePosition(true);
-            updateDots();
-            resetAutoplay();
-        }
-
-        function nextSlide() {
-            currentIndex = (currentIndex + 1) % slideCount;
-            updateSlidePosition(true);
-            updateDots();
-        }
-
-        function prevSlide() {
-            currentIndex = (currentIndex - 1 + slideCount) % slideCount;
-            updateSlidePosition(true);
-            updateDots();
-        }
-
-        function resetAutoplay() {
-            if (autoplayTimer) clearInterval(autoplayTimer);
-            autoplayTimer = setInterval(nextSlide, 20000);
-        }
-
-        // Touch/Mouse events
-        function onMouseDown(e) {
-            isDragging = true;
-            startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-            track.style.transition = 'none';
-            if (autoplayTimer) clearInterval(autoplayTimer);
-        }
-
-        function onMouseMove(e) {
-            if (!isDragging) return;
-
-            const currentX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-            currentTranslate = prevTranslate + (currentX - startX) / carousel.offsetWidth * -100;
-            track.style.transform = 'translateX(' + currentTranslate + '%)';
-        }
-
-        function onMouseUp(e) {
-            if (!isDragging) return;
-
-            isDragging = false;
-
-            const movedBy = currentTranslate - prevTranslate;
-
-            // Threshold: 20% movement to trigger slide change
-            if (Math.abs(movedBy) > 20) {
-                if (movedBy > 0) {
-                    prevSlide();
-                } else {
-                    nextSlide();
-                }
-            } else {
-                // Snap back to current slide
-                goToSlide(currentIndex);
-            }
-
-            prevTranslate = -currentIndex * 100;
-            resetAutoplay();
-        }
-
-        // Event listeners
-        carousel.addEventListener('mousedown', onMouseDown);
-        carousel.addEventListener('mousemove', onMouseMove);
-        carousel.addEventListener('mouseup', onMouseUp);
-        carousel.addEventListener('mouseleave', onMouseUp);
-
-        carousel.addEventListener('touchstart', onMouseDown);
-        carousel.addEventListener('touchmove', onMouseMove);
-        carousel.addEventListener('touchend', onMouseUp);
-
-        // Keyboard navigation
-        carousel.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') prevSlide();
-            if (e.key === 'ArrowRight') nextSlide();
+        track.addEventListener('pointerdown', event => {
+            if (!event.isPrimary || event.button !== 0) return;
+            startX = event.clientX;
+            clearTimeout(timer);
+            loadPortraits();
+            track.setPointerCapture(event.pointerId);
+            track.classList.add('is-dragging');
         });
-
-        // Initial setup
-        updateSlidePosition();
-        resetAutoplay();
-
+        track.addEventListener('pointermove', event => {
+            if (!event.isPrimary || startX === null) return;
+            const offset = (event.clientX - startX) / carousel.offsetWidth * 100;
+            track.style.transform = 'translateX(' + (offset - index * 100) + '%)';
+        });
+        function finishDrag(event) {
+            if (!event.isPrimary || startX === null) return;
+            const delta = event.type === 'pointerup' ? event.clientX - startX : 0;
+            startX = null;
+            track.classList.remove('is-dragging');
+            show(Math.abs(delta) > carousel.offsetWidth * 0.2 ? index - Math.sign(delta) : index);
+        }
+        track.addEventListener('pointerup', finishDrag);
+        track.addEventListener('pointercancel', finishDrag);
+        dots.addEventListener('keydown', event => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            show(index + (event.key === 'ArrowLeft' ? -1 : 1));
+            dots.children[index].focus();
+        });
+        document.addEventListener('visibilitychange', scheduleRotation);
+        reducedMotion.addEventListener('change', scheduleRotation);
+        show(0);
     }; // end ssIntroCarousel
 
 
@@ -455,27 +342,30 @@
             // Disable button and show loading
             submitBtn.textContent = 'Wird gesendet...';
             submitBtn.disabled = true;
-            msgSuccess.style.display = 'none';
-            msgWarning.style.display = 'none';
+            msgSuccess.hidden = true;
+            msgWarning.hidden = true;
 
             // Send form data
-            fetch('contact.php', {
+            fetch(form.action, {
                 method: 'POST',
                 body: formData
             })
-            .then(response => response.text())
+            .then(response => {
+                if (!response.ok && response.status !== 422) throw new Error('Mail service unavailable');
+                return response.text();
+            })
             .then(data => {
                 if (data.trim() === 'OK') {
-                    msgSuccess.style.display = 'block';
+                    msgSuccess.hidden = false;
                     form.reset();
                 } else {
                     msgWarning.textContent = data;
-                    msgWarning.style.display = 'block';
+                    msgWarning.hidden = false;
                 }
             })
             .catch(error => {
-                msgWarning.textContent = 'Es gab einen Fehler. Bitte versuchen Sie es erneut.';
-                msgWarning.style.display = 'block';
+                msgWarning.textContent = 'Versand fehlgeschlagen. Bitte schreiben Sie mir direkt an martin@offbeat-management.at.';
+                msgWarning.hidden = false;
             })
             .finally(() => {
                 submitBtn.textContent = originalBtnText;
@@ -489,17 +379,16 @@
     * ------------------------------------------------------ */
     (function ssInit() {
 
-        ssPreloader();
         ssMoveHeader();
         ssMobileMenu();
         ssScrollSpy();
-        ssGLightbox();
-        ssSwiper();
-        ssAlertBoxes();
-        ssMoveTo();
-        ssIntroCarousel();
         ssContactForm();
+        ssIntroCarousel();
+        ssAlertBoxes();
+        if (typeof GLightbox === 'function') ssGLightbox();
+        if (typeof Swiper === 'function') ssSwiper();
+        if (typeof MoveTo === 'function') ssMoveTo();
 
     })();
 
-})(document.documentElement);
+})();

@@ -20,8 +20,6 @@
  *      ## lists
  *      ## media 
  *      ## spacing
- * # PRELOADER
- *      ## page loaded
  * # FORM 
  *      ## style placeholder text
  * # BUTTONS
@@ -49,7 +47,6 @@
  *      ## intro btn cv download
  *      ## intro social
  *      ## intro scroll down
- *      ## intro transitions
  * # ABOUT
  *      ## about blocks
  * # WORKS
@@ -72,7 +69,37 @@
 /* ------------------------------------------------------------------- 
  * ## fonts 
  * ------------------------------------------------------------------- */
-@import url("https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap");
+@font-face {
+    font-family: "Public Sans";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../assets/fonts/public-sans-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Public Sans";
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../assets/fonts/public-sans-latin-wght-italic.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Castoro";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../assets/fonts/castoro-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Castoro";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../assets/fonts/castoro-latin-400-italic.woff2") format("woff2");
+}
 
 :root {
     --font-1: "Public Sans", Sans-serif;
@@ -181,12 +208,6 @@
     --color-btn-stroke-text       : var(--color-text-dark);
     --color-btn-stroke-hover      : var(--color-text-dark);
     --color-btn-stroke-hover-text : var(--color-white);
-
-  /* preloader
-   */
-    --color-preloader-bg: var(--color-gray-10);
-    --color-loader      : var(--color-3);
-    --color-loader-light: var(--color-gray-14);
 
   /* others
    */
@@ -1547,21 +1568,6 @@ hr.fancy::before {
     color      : var(--color-text-dark);
 }
 
-.pull-quote blockquote:before {
-    content          : "";
-    display          : block;
-    height           : var(--vspace-1);
-    width            : var(--vspace-1);
-    background-repeat: no-repeat;
-    background       : center center;
-    background-size  : contain;
-    background-image : url(../images/icons/icon-quote.svg);
-    transform        : translate(-50%, 0, 0);
-    position         : absolute;
-    top              : var(--vspace-1);
-    left             : 50%;
-}
-
 .drop-cap:first-letter {
     float         : left;
     font-family   : var(--font-1);
@@ -1759,169 +1765,6 @@ img,
 .video-container,
 .ss-custom-select {
     margin-bottom: var(--vspace-1);
-}
-
-
-/* ===================================================================
- * # PRELOADER
- * 
- * 
- * -------------------------------------------------------------------
- * - markup:
- *
- * <div id="preloader">
- *     <div id="loader" class="dots-fade">
- *         <div></div>
- *         <div></div>
- *         <div></div>
- *     </div>
- * </div>
- *
- * - loader class:
- * <dots-fade | dots-jump | dots-pulse>
- *
- * ------------------------------------------------------------------- */
-#preloader {
-    position       : fixed;
-    display        : flex;
-    flex-flow      : row wrap;
-    justify-content: center;
-    align-items    : center;
-    background     : var(--color-preloader-bg);
-    z-index        : 500;
-    height         : 100vh;
-    width          : 100%;
-    opacity        : 1;
-    overflow       : hidden;
-}
-
-.no-js #preloader {
-    display: none;
-}
-
-#loader {
-    position: relative;
-    width   : 4px;
-    height  : 4px;
-    padding : 0;
-    display : inline-block;
-}
-
-#loader>div {
-    content      : "";
-    background   : var(--color-loader);
-    width        : 4px;
-    height       : 4px;
-    position     : absolute;
-    top          : 0;
-    left         : 0;
-    border-radius: 50%;
-}
-
-#loader>div:nth-of-type(1) {
-    left: 15px;
-}
-
-#loader>div:nth-of-type(3) {
-    left: -15px;
-}
-
-/* dots jump */
-.dots-jump>div {
-    animation      : dots-jump 1.2s infinite ease;
-    animation-delay: 0.2s;
-}
-
-.dots-jump>div:nth-of-type(1) {
-    animation-delay: 0.4s;
-}
-
-.dots-jump>div:nth-of-type(3) {
-    animation-delay: 0s;
-}
-
-@keyframes dots-jump {
-    0% {
-        top: 0;
-    }
-
-    40% {
-        top: -6px;
-    }
-
-    80% {
-        top: 0;
-    }
-}
-
-/* dots fade */
-.dots-fade>div {
-    animation      : dots-fade 1.6s infinite ease;
-    animation-delay: 0.4s;
-}
-
-.dots-fade>div:nth-of-type(1) {
-    animation-delay: 0.8s;
-}
-
-.dots-fade>div:nth-of-type(3) {
-    animation-delay: 0s;
-}
-
-@keyframes dots-fade {
-    0% {
-        opacity: 1;
-    }
-
-    40% {
-        opacity: 0.2;
-    }
-
-    80% {
-        opacity: 1;
-    }
-}
-
-/* dots pulse */
-.dots-pulse>div {
-    animation      : dots-pulse 1.2s infinite ease;
-    animation-delay: 0.2s;
-}
-
-.dots-pulse>div:nth-of-type(1) {
-    animation-delay: 0.4s;
-}
-
-.dots-pulse>div:nth-of-type(3) {
-    animation-delay: 0s;
-}
-
-@keyframes dots-pulse {
-    0% {
-        transform: scale(1);
-    }
-
-    40% {
-        transform: scale(1.3);
-    }
-
-    80% {
-        transform: scale(1);
-    }
-}
-
-/* ------------------------------------------------------------------- 
- * ## page loaded
- * ------------------------------------------------------------------- */
-.ss-loaded #preloader {
-    opacity   : 0;
-    visibility: hidden;
-    transition: all 0.6s 0.9s ease-in-out;
-}
-
-.ss-loaded #preloader #loader {
-    opacity   : 0;
-    transition: opacity 0.6s ease-in-out;
 }
 
 
@@ -3119,7 +2962,7 @@ td:last-child {
 }
 
 .s-header__logo img {
-    height        : var(--header-height);
+    height        : calc(var(--header-height) - 16px);
     width         : auto;
     margin        : 0;
     vertical-align: bottom;
@@ -3151,11 +2994,13 @@ td:last-child {
     font-weight        : 400;
     font-size          : 1.5rem;
     line-height        : var(--vspace-1);
-    color              : var(--color-gray-14);
+    color              : var(--color-gray-12);
     padding            : 0 1.2rem;
     transition-property: color, background-color;
 }
 
+.s-header__menu-links a:hover,
+.s-header__menu-links a:focus,
 .s-header__menu-links .current a {
     color: white;
 }
@@ -3589,115 +3434,7 @@ td:last-child {
     fill: white;
 }
 
-/* --------------------------------------------------------------------
- * ## intro transitions
- * -------------------------------------------------------------------- */
-.s-header__inner,
-.s-intro__content-media,
-.s-intro__content-title,
-.s-intro__content-pretitle,
-.s-intro__content-btns,
-.s-intro__btn-download,
-.s-intro__social,
-.s-intro__scroll-down {
-    transition-timing-function: cubic-bezier(0.28, 0.12, 0.22, 1);
-    transition-duration       : 0.6s;
-    transition-delay          : 0s;
-    opacity                   : 0;
-}
-
-.s-header__inner,
-.s-intro__content-media,
-.s-intro__social,
-.s-intro__scroll-down {
-    transition-property: opacity;
-}
-
-.s-intro__content-pretitle {
-    transition-property: opacity, transform;
-    transform          : translate(0.2em, 150px);
-}
-
-.s-intro__content-title,
-.s-intro__content-btns {
-    transition-property: opacity, transform;
-    transform          : translateY(150px);
-}
-
-.s-intro__btn-download {
-    transition-property: opacity, transform;
-    transform          : translateX(-150px);
-}
-
-.no-js .s-header__inner,
-.no-js .s-intro__content-media,
-.no-js .s-intro__social,
-.no-js .s-intro__scroll-down,
-.ss-show .s-header__inner,
-.ss-show .s-intro__content-media,
-.ss-show .s-intro__social,
-.ss-show .s-intro__scroll-down {
-    opacity: 1;
-}
-
-.no-js .s-intro__content-pretitle,
-.ss-show .s-intro__content-pretitle {
-    opacity  : 1;
-    transform: translate(0.2em, 0);
-}
-
-.no-js .s-intro__content-title,
-.no-js .s-intro__content-btns,
-.ss-show .s-intro__content-title,
-.ss-show .s-intro__content-btns {
-    opacity  : 1;
-    transform: translateY(0);
-}
-
-.no-js .s-intro__btn-download,
-.ss-show .s-intro__btn-download {
-    opacity  : 1;
-    transform: translateX(0);
-}
-
-.no-js .s-intro__content-media img,
-.ss-show .s-intro__content-media img {
-    transition-delay: 0.15s;
-}
-
-.no-js .s-intro__content-pretitle,
-.ss-show .s-intro__content-pretitle {
-    transition-delay: 0.3s;
-}
-
-.no-js .s-intro__content-title,
-.ss-show .s-intro__content-title {
-    transition-delay: 0.45s;
-}
-
-.no-js .s-intro__content-btns,
-.ss-show .s-intro__content-btns {
-    transition-delay: 0.6s;
-}
-
-.no-js .s-intro__btn-download,
-.ss-show .s-intro__btn-download {
-    transition-delay: 0.75s;
-}
-
-.no-js .s-intro__social,
-.no-js .s-intro__scroll-down,
-.ss-show .s-intro__social,
-.ss-show .s-intro__scroll-down {
-    transition-delay: 1.2s;
-}
-
-.no-js .s-header__inner,
-.ss-show .s-header__inner {
-    transition-delay: 1.5s;
-}
-
-/* ------------------------------------------------------------------- 
+/* -------------------------------------------------------------------
  * responsive:
  * intro
  * ------------------------------------------------------------------- */
@@ -3751,8 +3488,13 @@ td:last-child {
     }
 
     .s-intro__content-title {
-        font-size: clamp(4.2rem, 8.2vw, 8.8rem);
+        font-size: clamp(3.2rem, 10.1vw, 6.8rem);
+        text-wrap: balance;
         color    : white;
+    }
+
+    .s-intro__content-pretitle {
+        color: #fff;
     }
 
     .s-intro__content-title br {
@@ -3779,10 +3521,16 @@ td:last-child {
 
     .s-intro__content-media {
         left: 0;
+        background: var(--color-3);
     }
 
     .s-intro__content-media::before {
         opacity: 0.2;
+    }
+
+    .s-intro__content-media::after {
+        background: linear-gradient(0deg, rgba(0,0,0,.55) 60%, rgba(0,0,0,.2));
+        opacity: 1;
     }
 
     .s-intro__social {

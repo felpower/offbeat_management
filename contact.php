@@ -1,73 +1,48 @@
 <?php
+declare(strict_types=1);
 
-$siteOwnersEmail = 'martin@offbeat-management.at';
+header('Content-Type: text/plain; charset=UTF-8');
+header('Cache-Control: no-store');
 
-
-if($_POST) {
-
-    $name = trim(stripslashes($_POST['contactName']));
-    $email = trim(stripslashes($_POST['contactEmail']));
-    $subject = trim(stripslashes($_POST['contactSubject']));
-    $contact_message = trim(stripslashes($_POST['contactMessage']));
-
-    // Initialize error array
-    $error = array();
-
-    // Check Name
-    if (strlen($name) < 2) {
-        $error['name'] = "Bitte geben Sie Ihren Namen ein.";
-    }
-    // Check Email
-    if (!preg_match('/^[a-z0-9&\'\.\-_\+]+@[a-z0-9\-]+\.([a-z0-9\-]+\.)*+[a-z]{2}/is', $email)) {
-        $error['email'] = "Bitte geben Sie eine gültige E-Mail-Adresse ein.";
-    }
-    // Check Message
-    if (strlen($contact_message) < 10) {
-        $error['message'] = "Bitte geben Sie Ihre Nachricht ein. Sie sollte mindestens 10 Zeichen haben.";
-    }
-    // Subject
-    if ($subject == '') { $subject = "Kontaktformular Offbeat Management"; }
-
-
-    // Set Message
-    $message = "";
-    $message .= "E-Mail von: " . $name . "<br />";
-    $message .= "E-Mail-Adresse: " . $email . "<br />";
-    $message .= "Betreff: " . $subject . "<br />";
-    $message .= "Nachricht: <br />";
-    $message .= nl2br($contact_message);
-    $message .= "<br /> ----- <br /> Diese E-Mail wurde über das Kontaktformular Ihrer Website gesendet. <br />";
-
-    // Set From: header
-    $from =  $name . " <" . $email . ">";
-
-    // Email Headers
-    $headers = "From: " . $from . "\r\n";
-    $headers .= "Reply-To: ". $email . "\r\n";
-    $headers .= "MIME-Version: 1.0\r\n";
-    $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
-
-
-    if (count($error) == 0) {
-
-        ini_set("sendmail_from", $siteOwnersEmail); // for windows server
-        $mail = mail($siteOwnersEmail, $subject, $message, $headers);
-
-        if ($mail) { echo "OK"; }
-        else { echo "Etwas ist schief gelaufen. Bitte versuchen Sie es erneut."; }
-        
-    } # end if - no validation error
-
-    else {
-
-        $response = (isset($error['name'])) ? $error['name'] . "<br /> \n" : null;
-        $response .= (isset($error['email'])) ? $error['email'] . "<br /> \n" : null;
-        $response .= (isset($error['message'])) ? $error['message'] . "<br />" : null;
-        
-        echo $response;
-
-    } # end if - there was a validation error
-
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Allow: POST');
+    http_response_code(405);
+    exit('Bitte verwenden Sie das Kontaktformular.');
 }
 
-?>
+function formField(string $key): string
+{
+    $value = $_POST[$key] ?? '';
+    return is_string($value) && !str_contains($value, "\0") ? trim($value) : '';
+}
+
+$name = formField('contactName');
+$email = formField('contactEmail');
+$subject = formField('contactSubject');
+$message = formField('contactMessage');
+
+if (!preg_match('/\A[^\r\n]{2,120}\z/u', $name)
+    || strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)
+    || preg_match('/[\r\n]/', $email)
+    || !preg_match('/\A[^\r\n]{1,200}\z/u', $subject)
+    || !preg_match('/\A.{10,5000}\z/us', $message)) {
+    http_response_code(422);
+    exit('Bitte prüfen Sie Name, E-Mail-Adresse, Betreff und Nachricht (10 bis 5.000 Zeichen).');
+}
+
+// Only the validated reply address goes into the headers. No database or file copy.
+$mailbox = 'martin@offbeat-management.at';
+$headers = [
+    'From' => 'Offbeat Management <' . $mailbox . '>',
+    'Reply-To' => $email,
+    'MIME-Version' => '1.0',
+    'Content-Type' => 'text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding' => 'quoted-printable',
+];
+$body = "Name: $name\r\nE-Mail: $email\r\nBetreff: $subject\r\n\r\n$message";
+if (!mail($mailbox, 'Kontaktformular Offbeat Management', quoted_printable_encode($body), $headers)) {
+    http_response_code(503);
+    exit('Die Nachricht konnte nicht gesendet werden. Bitte schreiben Sie mir direkt per E-Mail.');
+}
+
+echo 'OK';
